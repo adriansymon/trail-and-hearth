@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Trail & Hearth",
+  "short_name": "Trail & Hearth",
+  "description": "An original cozy 3D hiking and cabin adventure by Adrian Symon, creatively inspired by Altitudian.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3e7d3",
+  "theme_color": "#414d25",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}
