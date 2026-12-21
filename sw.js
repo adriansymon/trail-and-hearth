@@ -1,32 +1,36 @@
-// Trail & Hearth 1.0.0 — optional, same-origin offline support.
-// The standalone index.html itself requires no service worker.
-const SCOPE=new URL(self.registration.scope);
-const PREFIX='trail-hearth:'+SCOPE.pathname+':';
-const CACHE=PREFIX+'1.0.0';
-const INDEX=new URL('index.html',SCOPE).href;
-const FILES=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(p=>new URL(p,SCOPE).href);
-self.addEventListener('install',event=>{
- event.waitUntil((async()=>{
-  const cache=await caches.open(CACHE);
-  await cache.addAll(FILES.map(url=>new Request(url,{cache:'reload'})));
-  await self.skipWaiting();
- })());
-});
-self.addEventListener('activate',event=>{
- event.waitUntil((async()=>{
-  for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
-  await self.clients.claim();
- })());
-});
+// Trail & Hearth 1.0.1. Scope and cache names are specific to this repository.
+const scope=new URL(self.registration.scope);
+const name='trail-hearth:'+scope.pathname+':1.0.1';
+const assets=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(f=>new URL(f,scope).href);
+const main=assets[0];
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const responses=await Promise.all(assets.map(async url=>{
+  const res=await fetch(url,{cache:'reload'});
+  if(!res.ok||res.redirected)throw Error('Missing release asset');
+  if(url===main){
+   const html=await res.clone().text();
+   if(!html.includes('<meta name="th-release" content="1.0.1">')||!html.trimEnd().endsWith('</html>'))throw Error('Incomplete rollout');
+  }else if(url===assets[1]){
+   const manifest=await res.clone().json();if(manifest.name!=='Trail & Hearth')throw Error('Invalid manifest');
+  }else if(!res.headers.get('content-type')?.includes('image/png'))throw Error('Invalid icon');
+  return res
+ }));
+ const cache=await caches.open(name);
+ await Promise.all(responses.map((res,i)=>cache.put(assets[i],res)));
+ await self.skipWaiting()
+})()));
+// Keep the older installation for rollback. Never force a game in progress to reload.
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',event=>{
- const req=event.request,url=new URL(req.url);
- if(req.method!=='GET'||url.origin!==SCOPE.origin)return;
- if(req.mode==='navigate'&&(url.pathname===SCOPE.pathname||url.pathname===new URL(INDEX).pathname)){
-  event.respondWith((async()=>{
-   try{const response=await fetch(req);if(response.ok){const cache=await caches.open(CACHE);try{await cache.put(INDEX,response.clone())}catch(e){}return response}throw Error('Site unavailable')}
-   catch(e){return await caches.match(INDEX)||new Response('Open Trail & Hearth once while connected to prepare offline play.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
-  })());
- }else if(FILES.includes(url.href)){
-  event.respondWith((async()=>await caches.match(url.href)||fetch(req))());
- }
+ const req=event.request,u=new URL(req.url);
+ if(req.method!=='GET'||u.origin!==scope.origin)return;
+ const url=u.origin+u.pathname;
+ const nav=req.mode==='navigate'&&(url===scope.href||url===main);
+ if(!nav&&!assets.includes(url))return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(name);
+  if(nav){try{const res=await fetch(req,{cache:'no-cache'});if(res.ok)return res}catch{}}
+  const copy=await cache.match(nav?main:url);
+  return copy||fetch(req)
+ })())
 });

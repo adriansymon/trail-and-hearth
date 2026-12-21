@@ -1,47 +1,25 @@
-# Trail & Hearth 1.0.0
-## The Journey Begins — December 14, 2026
+# Trail & Hearth 1.0.1 · Summit Dawn
 
-The first official edition brings together the connected woodland world, alpine exploration, cabin life and the visual and comfort improvements developed through the 0.x series.
+Prepared 21 December 2026 under Adrian Symon, with creative inspiration from Altitudian.
 
-### New in 1.0
-- A gentle, cinematic title scene and optional first-journey introduction.
-- A guided collection of seven natural experiences, with no compulsory objectives, deadlines or exclusive rewards.
-- Rotatable 3D Wanderer preview and three ready-to-customize starting outfit presets.
-- Selectable map landmarks, regional Woodland and Alpine views, location details and optional destination pins.
-- Thirteen illustrated adventure patches derived from actual game activities, including the five trail stamps.
-- Wide, Natural and Close camera lenses, full-view, 3:2, square and 4:5 framing, rule-of-thirds composition and downloadable JPEG photographs.
-- Refined soft shadows under changing weather and small original backpack stitching and mountain-insignia details.
-- Manual Save Now, compatible 0.x save migration, versioned JSON backup metadata, and a small local recovery snapshot before replacing an adventure when storage capacity allows.
-- Optional GitHub Pages offline deployment package, in addition to the self-contained HTML.
+## For players
 
-### Preserved
-All five routes, seasonal weather, cabin and furniture, garden, crafting, meals, woodland friendships, camping, alpine refuge, summit records, photographs, journals, collected stamps, custom Wanderers, sound settings and existing quality preferences.
+- The Summit Dawn title shows your Wanderer, the current version and a reminder about local saves. Continue leads straight back into an existing adventure.
+- A shorter welcome, responsive panels, the character creator, Mei’s conversation sheet and six Settings categories make the woodland easier to explore.
+- Storybook Enrichment adds natural variation to the woodland. Low uses Clean Minimal shading. Balanced adapts graphics automatically.
+- Settings → Play lets you choose Automatic, Clear, Gentle breeze, Mist or Light rain. An arrow before the weather name indicates a transition. Reduced motion keeps the lighting changes and removes decorative movement.
+- Save appears just below Play in short landscape. The game asks before replacing progress and offers JSON export. A failed write leaves the saved record intact. Return to the title or Settings to export any unsaved changes.
 
-### Release verification
-- Backward-compatible save schema and backup format.
-- Existing gameplay regression suite (all earlier versions), 912 woodland main-path steps, 1,418 branch steps, 1,140 alpine main-route steps, and reachable trail and home interactions.
-- Animated character poses, graphic quality adjustment and resolution limits, settings, environmental audio graph, and recovery behavior.
-- Native GLES shader compilation and scene rendering of woodland, highland, cabin and seasonal/weather scenes.
-- 1.0 specific guide, maps, progression, photo framing and migration checks.
+## Save compatibility and rollback
 
-### Known limitations
-- Graphics remain a stylized original WebGL implementation, not a console or Unreal Engine production.
-- Game clock and altitude are fictional, scaled gameplay systems.
-- Device performance varies. Select Low graphics quality for constrained devices.
-- Photos and saves are subject to browser storage quotas. Keep an exported JSON backup.
-- Offline site reopening requires the optional HTTPS service-worker package and an initial connected visit. Local HTML behavior and installation options vary by browser.
-- Development checks do not replace physical desktop, mobile and tablet playtesting; use the test checklist below before publicly announcing the release.
+The adventure and JSON backup remain schema 1. On the first visit, the game checks its new local record, then reads trail-hearth-save-v1 if the new record is absent. It reads trail-hearth-recovery-v1 as a fallback when no newer recovery is available. These legacy records are read-only. RC2 and earlier review keys are separate.
 
-### Release playtest checklist
-- [ ] Open the GitHub Pages URL on desktop Chrome, Edge, Firefox or Safari.
-- [ ] Create and continue an adventure; skip or use the first-journey guide.
-- [ ] Verify keyboard controls, mouse orbit, zoom and interaction.
-- [ ] Open on iPhone/iPad Safari and Android mobile Chrome; verify portrait and landscape touch controls.
-- [ ] Walk a complete trail, collect a stamp, return to the cabin, and verify the journal.
-- [ ] Test different photo lenses and frames, then download a photograph.
-- [ ] Export a backup and restore it in another browser or test profile.
-- [ ] Verify sound settings, quiet interface and Low graphics on a slower device.
-- [ ] For the optional offline edition, open once while connected; then reopen without a connection.
-- [ ] Confirm the official portfolio and GitHub Pages links before sharing publicly.
+The new key trail-hearth-production-101 contains the active adventure and one previous adventure. Both are written in one localStorage operation. It is normal for the first successful save to require more storage than before. When switching journeys with insufficient space, export and cancel or explicitly accept losing the recovery copy. Only a successful final write changes the stored adventure. An unreadable stored record is protected. Keep a raw copy for diagnosis if offered.
 
-**Created by Adrian Symon · Creatively inspired by Altitudian**
+A site rollback returns players to their earlier progress. Export recent progress before rollback. To bring progress back across versions, use a compatible exported backup. There is no automatic merge. Keep separate JSON backups of both branches.
+
+## Offline hosting
+
+The optional worker stores four assets in a directory-specific 1.0.1 cache. Existing installations check for updates when connected. A fresh installation uses Settings → Save → Prepare offline play. The worker checks the HTML release marker and closing tag, manifest identity and icon responses before activation. It preserves older caches and does not force an open tab to reload. Navigation tries the network first and falls back to the scoped cache.
+
+Deploy all runtime files together. To roll back the site, revert the entire release, including the worker and manifest, then reopen online to update the registration. An older worker can refresh its own cached page on navigation. Keep an independent copy of the prior release. A cache is not a backup of player data.
